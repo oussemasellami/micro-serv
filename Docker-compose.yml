@@ -4,40 +4,57 @@ services:
   mongo:
     image: mongo
     container_name: mongo
-    ports: 
+    ports:
       - "27017:27017"
-  discovery:
-    build: ./service-discovery
-    container_name: discovery
-    ports: 
-      - "4000:4000"
-  service1-user:
-    build: ./service1-user
-    container_name: service1-user
-    ports: 
-      - "3000:3000"
-    environment: 
-      DISCOVERY_URL: "http://discovery:4000/register"
-    depends_on: 
-      - discovery
+    networks:
+      - micro-net
 
-  service2-voiture:
-    build: ./service2-voiture
-    container_name: service2-voiture
-    ports: 
-      - "3001:3001"
-    environment: 
+  discovery:
+    build: ./service-decouverte
+    container_name: discovery
+    ports:
+      - "4000:4000"
+    networks:
+      - micro-net
+
+  service-user:
+    build: ./service-user
+    container_name: service-user
+    ports:
+      - "3000:3000"
+    environment:
       DISCOVERY_URL: "http://discovery:4000/register"
-    depends_on: 
+    depends_on:
       - discovery
+    networks:
+      - micro-net
+
+  service-voiture:
+    build: ./service-voiture
+    container_name: service-voiture
+    ports:
+      - "3001:3001"
+    environment:
+      DISCOVERY_URL: "http://discovery:4000/register"
+    depends_on:
+      - discovery
+    networks:
+      - micro-net
+
   gateway:
     build: ./gateway
     container_name: gateway
-    ports: 
+    ports:
       - "5000:5000"
-    environment: 
-      DISCOVERY_URL: "http://discovery:4000/services"
-    depends_on: 
+    environment:
+      DISCOVERY_URL: "http://discovery:4000/register"
+    depends_on:
       - discovery
-      - service1-user
-      - service2-voiture
+      - service-user
+      - service-voiture
+    networks:
+      - micro-net
+
+networks:
+  micro-net:
+    driver: bridge
