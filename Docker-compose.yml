@@ -1,0 +1,44 @@
+version:"3.9"
+
+services:
+  mongo:
+    image:mongo:6
+    container_name:mongo
+    port:
+      -"27017:27017"
+  discovery:
+    build: ./service-discovery
+    container_name:discovery
+    port:
+      -"4000:4000"
+  service1-user:
+    build:./service1-user
+    container_name:service1-user
+    port:
+      -"3000:3000" 
+    envirenment:
+      DISCOVERY_URL:"http://discovery:4000/register"
+    depends-on:
+      -discovery
+
+  service2-voiture:
+    build:./service2-voiture
+    container_name:service2-voiture
+    port:
+      -"3001:3001" 
+    envirenment:
+      DISCOVERY_URL:"http://discovery:4000/register"
+    depends-on:
+      -discovery
+  gateway:
+    build:./gateway
+    container_name:gateway
+    port:
+      -"5000:5000"
+    envirenment:
+      DISCOVERY_URL:"http://discovery:4000/services"
+    depends-on:
+      -discovery
+      -service1-user
+      -service2-voiture
+
